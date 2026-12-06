@@ -70,6 +70,10 @@ def get_wait_seconds():
         val, _ = _cfg_resolve("idle_compact_wait")
         return val
     return _inline_resolve("idle_compact_wait")
+
+# Module-level alias for backward compatibility with tests
+WAIT_SECONDS = get_wait_seconds()
+
 MAX_WAIT_MULTIPLIER = 2
 PENDING_GRACE_SECONDS = 120
 POLL_SECONDS = 10

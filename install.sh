@@ -104,7 +104,32 @@ interactive_setup() {
         [Yy]*|"") SMART_OBSERVE=true ;;
     esac
 
+    # Threshold presets (only for fresh installs)
+    if [ ! -f "$STATE_DIR/config.json" ]; then
+        echo ""
+        echo "Threshold preset:"
+        echo " 1) Conservative — compact later, preserve more context"
+        echo " 2) Balanced — sensible defaults (recommended)"
+        echo " 3) Aggressive — compact early, keep context lean"
+        echo " 4) Skip — use defaults, configure later with claude-ctx-guard-config"
+        read -rp "Choose [1-4, default 2]: " preset_choice
+        case "${preset_choice:-2}" in
+            1) write_config '{"idle_compact_tokens":80000,"idle_compact_ceiling":150000,"idle_compact_cache_ratio":0.90,"idle_compact_wait":600}' ;;
+            3) write_config '{"idle_compact_tokens":40000,"idle_compact_ceiling":80000,"idle_compact_cache_ratio":0.75,"idle_compact_wait":120}' ;;
+            4) info "Skipping threshold config. Run 'claude-ctx-guard-config wizard' later." ;;
+            *) info "Using balanced defaults." ;;
+        esac
+    else
+        info "Existing config.json found — skipping preset selection."
+    fi
+
     echo ""
+}
+
+write_config() {
+    mkdir -p "$STATE_DIR"
+    echo "$1" | python3 -c "import json,sys; d=json.load(sys.stdin); json.dump(d,open('$STATE_DIR/config.json','w'),indent=2)"
+    ok "Wrote threshold config to $STATE_DIR/config.json"
 }
 
 # ─── Uninstall ────────────────────────────────────────────────────────

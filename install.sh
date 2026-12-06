@@ -218,6 +218,15 @@ install_hooks() {
         cp "$CLONE_DIR/hooks/$hook" "$HOOKS_DIR/"
         chmod +x "$HOOKS_DIR/$hook"
     done
+
+    # Shared config module (not executable, required by hooks and CLI)
+    cp "$CLONE_DIR/hooks/ctx_guard_config.py" "$HOOKS_DIR/"
+    chmod 644 "$HOOKS_DIR/ctx_guard_config.py"
+
+    # CLI config tool
+    cp "$CLONE_DIR/hooks/claude-ctx-guard-config" "$HOOKS_DIR/"
+    chmod +x "$HOOKS_DIR/claude-ctx-guard-config"
+
     ok "Core hooks installed"
 
     if $WITH_MLX && $MLX_AVAILABLE; then

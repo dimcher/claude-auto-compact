@@ -64,11 +64,22 @@ def load_config():
 
 
 def save_config(cfg):
-    """Write config dict to config.json. Creates parent dir if needed."""
-    os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
-    with open(CONFIG_PATH, "w") as f:
-        json.dump(cfg, f, indent=2)
-        f.write("\n")
+    """Atomically write config dict to config.json. Creates parent dir if needed."""
+    import tempfile
+    dir_path = os.path.dirname(CONFIG_PATH)
+    os.makedirs(dir_path, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=dir_path, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(cfg, f, indent=2)
+            f.write("\n")
+        os.replace(tmp_path, CONFIG_PATH)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 def resolve(key):

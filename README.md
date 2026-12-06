@@ -347,7 +347,6 @@ During `install.sh --interactive`, choose a preset for fresh installs:
 | Aggressive | 40K | 80K | 0.75 | 120s | Cost-sensitive, short tasks |
 
 Existing `config.json` is never overwritten on upgrade. Non-interactive installs use balanced defaults silently.
-
 ### Environment Variables
 
 | Variable | Config Key | Default | Description |
